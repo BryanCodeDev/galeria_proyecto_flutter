@@ -33,11 +33,14 @@ class _GaleriaScreenState extends State<GaleriaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Detectar si es pantalla grande
+    final bool isLargeScreen = MediaQuery.of(context).size.width > 768;
+
     return Scaffold(
       appBar: AppBar(
         title: Text('Galeria con GridView y ListView'),
         backgroundColor: Colors.blue,
-        leading: Builder(
+        leading: isLargeScreen ? null : Builder(
           builder: (context) => IconButton(
             icon: Icon(Icons.menu),
             onPressed: () => Scaffold.of(context).openDrawer(),
@@ -48,10 +51,20 @@ class _GaleriaScreenState extends State<GaleriaScreen> {
             icon: Icon(Icons.search),
             onPressed: () {},
           ),
+          if (!isLargeScreen)
+            Builder(
+              builder: (context) => IconButton(
+                icon: Icon(Icons.menu_open),
+                onPressed: () => Scaffold.of(context).openEndDrawer(),
+              ),
+            ),
         ],
       ),
-      drawer: _buildDrawer(),
-      body: _isGridView ? _buildGridView() : _buildListView(),
+      drawer: isLargeScreen ? null : _buildDrawer(),
+      endDrawer: isLargeScreen ? _buildDrawer() : null,
+      body: isLargeScreen
+          ? _buildLargeScreenLayout()
+          : _buildSmallScreenLayout(),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           setState(() {
@@ -65,8 +78,29 @@ class _GaleriaScreenState extends State<GaleriaScreen> {
     );
   }
 
-  Widget _buildDrawer() {
-    return Drawer(
+  Widget _buildLargeScreenLayout() {
+    return Row(
+      children: [
+        // Contenido principal (galería)
+        Expanded(
+          child: _isGridView ? _buildGridView() : _buildListView(),
+        ),
+        // Sidebar fijo a la derecha
+        Container(
+          width: 280,
+          child: _buildDrawerContent(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSmallScreenLayout() {
+    return _isGridView ? _buildGridView() : _buildListView();
+  }
+
+  Widget _buildDrawerContent() {
+    return Container(
+      color: Colors.white,
       child: Column(
         children: [
           // Header verde del drawer
@@ -115,6 +149,12 @@ class _GaleriaScreenState extends State<GaleriaScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildDrawer() {
+    return Drawer(
+      child: _buildDrawerContent(),
     );
   }
 
