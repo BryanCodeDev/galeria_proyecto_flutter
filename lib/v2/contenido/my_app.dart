@@ -54,14 +54,13 @@ class _GaleriaScreenState extends State<GaleriaScreen> {
           if (!isLargeScreen)
             Builder(
               builder: (context) => IconButton(
-                icon: Icon(Icons.menu_open),
-                onPressed: () => Scaffold.of(context).openEndDrawer(),
+                icon: Icon(Icons.menu),
+                onPressed: () => Scaffold.of(context).openDrawer(),
               ),
             ),
         ],
       ),
-      drawer: isLargeScreen ? null : _buildDrawer(),
-      endDrawer: isLargeScreen ? _buildDrawer() : null,
+      drawer: _buildDrawer(),
       body: isLargeScreen
           ? _buildLargeScreenLayout()
           : _buildSmallScreenLayout(),
@@ -81,14 +80,14 @@ class _GaleriaScreenState extends State<GaleriaScreen> {
   Widget _buildLargeScreenLayout() {
     return Row(
       children: [
-        // Contenido principal (galería)
-        Expanded(
-          child: _isGridView ? _buildGridView() : _buildListView(),
-        ),
-        // Sidebar fijo a la derecha
+        // Sidebar fijo a la izquierda
         Container(
           width: 280,
           child: _buildDrawerContent(),
+        ),
+        // Contenido principal (galería)
+        Expanded(
+          child: _isGridView ? _buildGridView() : _buildListView(),
         ),
       ],
     );
